@@ -91,7 +91,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">trenin<span class="text-amber-500">_plan</span></h1>
             <span id="saveStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.2.8 Listo
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3 Listo
             </span>
           </div>
           <p class="text-[11px] text-stone-400">Coach Pro • <span class="text-amber-400 font-semibold">Pulso</span> • <span class="text-orange-400 font-semibold">FTP</span> • <span class="text-amber-200 font-semibold">Cadencia</span></p>
@@ -189,7 +189,6 @@
           </div>
         </div>
 
-        <!-- Encuesta Directa de Condiciones Médicas, Cirugías y Lesiones -->
         <div id="healthSurveyBox" class="mt-5 pt-4 border-t border-stone-800 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
@@ -260,25 +259,35 @@
       </div>
     </section>
 
-    <!-- PASO 2: BICICLETA, MANTENIMIENTO Y DISPOSITIVOS -->
+    <!-- PASO 2: BICICLETA, ALTERNANCIA, MANTENIMIENTO Y DISPOSITIVOS -->
     <section id="tab-step2" class="tab-panel hidden space-y-4">
       <div class="glass rounded-2xl p-4 sm:p-6">
         <div class="flex items-center justify-between border-b border-stone-800 pb-3 mb-4">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-amber-500">Paso 2 de 3</span>
-            <h2 class="text-lg sm:text-xl font-bold text-white">Bicicleta, Mantenimiento y Dispositivos</h2>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Bicicleta, Mantenimiento y Alternancia</h2>
           </div>
           <i class="fa-solid fa-gears text-2xl text-stone-600"></i>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-stone-300 mb-1">Tipo de Bicicleta</label>
+            <label class="block text-xs font-semibold text-stone-300 mb-1">Tipo de Bicicleta Principal</label>
             <select id="inBikeType" onchange="updateGroupsetOptions(); renderMaintenanceAdvice(); autoSaveInputs();" class="w-full rounded-xl bg-stone-950 border border-amber-500/50 px-3 py-2 text-sm text-white font-bold">
               <option value="" disabled selected>-- Selecciona tipo de bici --</option>
               <option value="road">Ruta (Carretera)</option>
               <option value="mtb">Montaña (MTB)</option>
               <option value="gravel">Gravel</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-300 mb-1">¿Alternas con segunda bicicleta?</label>
+            <select id="inSecondaryBike" onchange="autoSaveInputs()" class="w-full rounded-xl bg-stone-950 border border-stone-800 px-3 py-2 text-sm text-white">
+              <option value="none" selected>No, solo mi bici principal</option>
+              <option value="mtb">Sí, complemento con MTB</option>
+              <option value="road">Sí, complemento con Ruta</option>
+              <option value="gravel">Sí, complemento con Gravel</option>
             </select>
           </div>
 
@@ -302,15 +311,6 @@
             <label class="block text-xs font-semibold text-stone-300 mb-1">Grupo de Transmisión</label>
             <select id="inGroupset" onchange="autoSaveInputs()" class="w-full rounded-xl bg-stone-950 border border-stone-800 px-3 py-2 text-sm text-white">
               <option value="" disabled selected>-- Primero selecciona el tipo de bici --</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-stone-300 mb-1">Configuración de Platos</label>
-            <select id="inChainringSetup" onchange="autoSaveInputs()" class="w-full rounded-xl bg-stone-950 border border-stone-800 px-3 py-2 text-sm text-white">
-              <option value="double">Biplato (Doble plato)</option>
-              <option value="single">Monoplato (1x)</option>
-              <option value="triple">Triplato (3 platos)</option>
             </select>
           </div>
 
@@ -512,7 +512,6 @@
         </div>
       </div>
 
-      <!-- Semana 0: Diagnóstico previo con sesiones recientes de Intervals.icu -->
       <div id="weekZeroBanner" class="hidden glass rounded-2xl p-4 border border-sky-500/40 bg-sky-950/20 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
@@ -779,7 +778,7 @@
 
           <div id="nextWeekObservationsGuide" class="hidden space-y-3 pt-2 border-t border-stone-800">
             <p class="text-[11px] text-stone-400">
-              Elige el tipo de entrenamiento o modelo que quieres priorizar la próxima semana, ajusta días/tiempos/estado físico y presiona <strong>Enviar ajustes de próxima semana</strong>:
+              Configura exactamente qué quieres cambiar para la próxima semana (qué día sumar o quitar, tiempos por día, tipo de entrenamiento o alternancia de bici) y presiona <strong>Enviar ajustes de próxima semana</strong>:
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -799,11 +798,24 @@
               </div>
 
               <div>
-                <label class="block text-[11px] font-semibold text-stone-300 mb-1">Ajuste de días de bici</label>
-                <select id="obsBikeDaysDelta" onchange="refreshWeeklyPreview()" class="w-full rounded-lg bg-stone-950 border border-stone-700 px-2.5 py-1.5 text-xs text-white">
+                <label class="block text-[11px] font-semibold text-stone-300 mb-1">Ajuste de cantidad de días</label>
+                <select id="obsBikeDaysDelta" onchange="toggleDayPickerVisibility(); refreshWeeklyPreview();" class="w-full rounded-lg bg-stone-950 border border-stone-700 px-2.5 py-1.5 text-xs text-white">
                   <option value="keep" selected>Mantener días actuales</option>
-                  <option value="plus1">+1 día de entrenamiento extra</option>
-                  <option value="minus1">-1 día de entrenamiento (más recuperación)</option>
+                  <option value="plus1">+1 día de entrenamiento (elegir día)</option>
+                  <option value="minus1">-1 día de entrenamiento (elegir día a quitar)</option>
+                </select>
+              </div>
+
+              <div id="obsTargetDayWrapper" class="hidden">
+                <label class="block text-[11px] font-semibold text-amber-300 mb-1">¿Qué día exacto quieres sumar o quitar?</label>
+                <select id="obsTargetDay" onchange="refreshWeeklyPreview()" class="w-full rounded-lg bg-stone-950 border border-amber-500/40 px-2.5 py-1.5 text-xs text-white font-semibold">
+                  <option value="1">Lunes</option>
+                  <option value="2">Martes</option>
+                  <option value="3">Miércoles</option>
+                  <option value="4" selected>Jueves</option>
+                  <option value="5">Viernes</option>
+                  <option value="6">Sábado</option>
+                  <option value="0">Domingo</option>
                 </select>
               </div>
 
@@ -813,6 +825,15 @@
                   <option value="normal" selected>Según tiempos configurados</option>
                   <option value="sat_longer">Sábado más largo que el Domingo</option>
                   <option value="sun_longer">Domingo más largo que el Sábado</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-stone-300 mb-1">Alternancia de Bicicleta</label>
+                <select id="obsBikeAlternate" onchange="refreshWeeklyPreview()" class="w-full rounded-lg bg-stone-950 border border-stone-700 px-2.5 py-1.5 text-xs text-white">
+                  <option value="keep" selected>Según configuración habitual</option>
+                  <option value="add_mtb">Meter días de MTB esta semana</option>
+                  <option value="add_road">Meter días de Ruta esta semana</option>
                 </select>
               </div>
 
@@ -834,8 +855,8 @@
             </div>
 
             <div>
-              <label class="block text-[11px] font-semibold text-stone-300 mb-1">Escribe con tus palabras qué quieres que tenga en cuenta o añade otro tipo de entreno:</label>
-              <textarea id="obsFreeText" rows="2" oninput="refreshWeeklyPreview()" placeholder="Ej: Quiero modelo polarizado, sábado más largo que el domingo, o añadir series de cadencia..." class="w-full rounded-lg bg-stone-950 border border-stone-700 p-2.5 text-xs text-white focus:border-amber-500 focus:outline-none"></textarea>
+              <label class="block text-[11px] font-semibold text-stone-300 mb-1">Escribe con tus palabras qué quieres que tenga en cuenta:</label>
+              <textarea id="obsFreeText" rows="2" oninput="refreshWeeklyPreview()" placeholder="Ej: Quítame el jueves que no puedo, quiero sábado más largo o meter MTB..." class="w-full rounded-lg bg-stone-950 border border-stone-700 p-2.5 text-xs text-white focus:border-amber-500 focus:outline-none"></textarea>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -929,7 +950,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'trenin_plan_v428_database';
+    const STORAGE_KEY = 'trenin_plan_v43_database';
 
     function getNextMondayAfterTodayISO() {
       const now = new Date();
@@ -967,6 +988,7 @@
       },
       bike: {
         type: '',
+        secondaryBike: 'none',
         brand: '',
         size: 'M',
         groupset: '',
@@ -1081,6 +1103,17 @@
         { name: 'SRAM Apex / Apex AXS (12v)', type: 'single' }
       ]
     };
+
+    function toggleDayPickerVisibility() {
+      const delta = document.getElementById('obsBikeDaysDelta')?.value || 'keep';
+      const wrap = document.getElementById('obsTargetDayWrapper');
+      if (!wrap) return;
+      if (delta === 'plus1' || delta === 'minus1') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
 
     function evaluateClinicalHealthProfile(h) {
       const hasHeartAttack = h.heartAttack === 'yes';
@@ -1340,10 +1373,10 @@
 
       if (state.bike.type) document.getElementById('inBikeType').value = state.bike.type;
       updateGroupsetOptions();
+      document.getElementById('inSecondaryBike').value = state.bike.secondaryBike || 'none';
       document.getElementById('inBikeBrand').value = state.bike.brand || '';
       document.getElementById('inBikeSize').value = state.bike.size || 'M';
       if (state.bike.groupset) document.getElementById('inGroupset').value = state.bike.groupset;
-      if (state.bike.chainringSetup) document.getElementById('inChainringSetup').value = state.bike.chainringSetup;
       document.getElementById('inHeadUnit').value = state.bike.headUnit || 'magene';
       if (state.bike.lastMaintenance) document.getElementById('inLastMaintenance').value = state.bike.lastMaintenance;
       document.getElementById('chkHR').checked = Boolean(state.bike.hasHR);
@@ -1376,7 +1409,7 @@
       const badge = document.getElementById('saveStatusBadge');
       if (!badge) return;
       badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Guardado';
-      setTimeout(() => { badge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.2.8 Listo'; }, 1400);
+      setTimeout(() => { badge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3 Listo'; }, 1400);
     }
 
     function autoSaveInputs() {
@@ -1463,10 +1496,10 @@
       }
 
       state.bike.type = document.getElementById('inBikeType').value;
+      state.bike.secondaryBike = document.getElementById('inSecondaryBike')?.value || 'none';
       state.bike.brand = document.getElementById('inBikeBrand').value;
       state.bike.size = document.getElementById('inBikeSize').value;
       state.bike.groupset = document.getElementById('inGroupset').value;
-      state.bike.chainringSetup = document.getElementById('inChainringSetup').value;
       state.bike.headUnit = document.getElementById('inHeadUnit').value;
       state.bike.lastMaintenance = document.getElementById('inLastMaintenance')?.value || '';
       state.bike.hasHR = document.getElementById('chkHR').checked;
@@ -1622,6 +1655,7 @@
       const notes = [];
       let extraBikeDay = false;
       let fewerBikeDay = false;
+      let targetJsDay = null;
       let avoidZone3 = false;
       let focusVo2 = false;
       let focusZ2 = false;
@@ -1629,15 +1663,25 @@
       let jointPain = false;
       let satLonger = false;
       let sunLonger = false;
+      let altMtb = false;
+      let altRoad = false;
       let customWeekdayMin = null;
 
-      if (/(un d[ií]a m[aá]s|d[ií]a extra|agregar un d[ií]a|sumar un d[ií]a)/.test(txt)) {
+      if (/lunes/.test(txt)) targetJsDay = 1;
+      else if (/martes/.test(txt)) targetJsDay = 2;
+      else if (/(mi[eé]rcoles|miercoles)/.test(txt)) targetJsDay = 3;
+      else if (/jueves/.test(txt)) targetJsDay = 4;
+      else if (/viernes/.test(txt)) targetJsDay = 5;
+      else if (/(s[aá]bado|sabado)/.test(txt) && !/(s[aá]bado.*m[aá]s largo|domingo.*s[aá]bado)/.test(txt)) targetJsDay = 6;
+      else if (/domingo/.test(txt) && !/(domingo.*m[aá]s largo|s[aá]bado.*domingo)/.test(txt)) targetJsDay = 0;
+
+      if (/(un d[ií]a m[aá]s|d[ií]a extra|agregar un d[ií]a|sumar un d[ií]a|aumentar un d[ií]a)/.test(txt)) {
         extraBikeDay = true;
-        notes.push('Añadir un día de entrenamiento adicional');
+        notes.push('Añadir un día de entrenamiento');
       }
-      if (/(un d[ií]a menos|quitar un d[ií]a|menos d[ií]as)/.test(txt)) {
+      if (/(un d[ií]a menos|quitar un d[ií]a|qu[ií]tame|menos d[ií]as|disminuir un d[ií]a)/.test(txt)) {
         fewerBikeDay = true;
-        notes.push('Reducir un día de entrenamiento para recuperar');
+        notes.push('Quitar un día de entrenamiento');
       }
       if (/(evita.*zona 3|no trabajar en zona 3|sin zona 3|evitar z3|no z3|polariz)/.test(txt)) {
         avoidZone3 = true;
@@ -1664,6 +1708,14 @@
         sunLonger = true;
         notes.push('Domingo más largo que el sábado');
       }
+      if (/\bmtb\b|monta[ñn]a/.test(txt)) {
+        altMtb = true;
+        notes.push('Alternar con MTB');
+      }
+      if (/\bruta\b|carretera/.test(txt)) {
+        altRoad = true;
+        notes.push('Alternar con Ruta');
+      }
       if (/(enfermo|resfriado|gripa|malestar|cansado|fatiga|bajar carga|menos tiempo|reducir tiempo)/.test(txt)) {
         lowerLoad = true;
         notes.push('Precaución por estado físico/fatiga o ajuste de tiempo');
@@ -1678,7 +1730,7 @@
         }
       }
 
-      return { extraBikeDay, fewerBikeDay, avoidZone3, focusVo2, focusZ2, lowerLoad, jointPain, satLonger, sunLonger, customWeekdayMin, notes };
+      return { extraBikeDay, fewerBikeDay, targetJsDay, avoidZone3, focusVo2, focusZ2, lowerLoad, jointPain, satLonger, sunLonger, altMtb, altRoad, customWeekdayMin, notes };
     }
 
     function buildWeekSchedule(weekNum) {
@@ -1740,7 +1792,10 @@
 
       const isGym = state.goal.strengthMode === 'gym';
       const dateRangeStr = getWeekDateRangeStr(weekNum);
-      const isMtb = state.bike.type === 'mtb';
+      const altChoice = wCfg.bikeAlternate || 'keep';
+      const useMtbAlt = altChoice === 'add_mtb' || parsedFree.altMtb || (altChoice === 'keep' && state.bike.secondaryBike === 'mtb');
+      const useRoadAlt = altChoice === 'add_road' || parsedFree.altRoad || (altChoice === 'keep' && state.bike.secondaryBike === 'road');
+      const isMtb = (state.bike.type === 'mtb') || useMtbAlt;
 
       let phaseLabel = isTaper
         ? `SEMANA ${weekNum} (${dateRangeStr}): AFINACIÓN`
@@ -1783,9 +1838,9 @@
         phaseDesc = 'Volumen e intensidad moderados para cuidar la salud, evitar picos excesivos y mantener la continuidad.';
       }
 
-      if (isIndoorSim) {
-        phaseDesc += ' • Modo simulador/rodillo: esfuerzo constante y ventilación/hidratación activas.';
-      }
+      if (useMtbAlt) phaseDesc += ' • Alternancia con MTB activa para complementar manejo y cambios de ritmo.';
+      if (useRoadAlt) phaseDesc += ' • Alternancia con Ruta activa para rodaje continuo.';
+      if (isIndoorSim) phaseDesc += ' • Modo simulador/rodillo.';
 
       state.currentWeekTheme = { badge: phaseLabel, desc: phaseDesc };
 
@@ -1960,53 +2015,39 @@
       const sunZone = Math.min(healthProf.capZone, (cycleIndex === 2 && !avoidZ3 && !softMode) ? 3 : (jointPain ? 1 : 2));
       const satZone = Math.min(healthProf.capZone, jointPain ? 1 : 2);
 
+      const chosenJsDay = (wCfg.targetJsDay !== null && wCfg.targetJsDay !== undefined)
+        ? parseInt(wCfg.targetJsDay, 10)
+        : parsedFree.targetJsDay;
+
       const wantExtraDay = Boolean(wCfg.bikeDaysDelta === 'plus1' || parsedFree.extraBikeDay);
       const wantFewerDay = Boolean(wCfg.bikeDaysDelta === 'minus1' || parsedFree.fewerBikeDay);
 
-      const fridayCard = wantExtraDay
-        ? {
-            day: 'Viernes', shortDay: 'VIE', jsDay: 5, type: 'bike',
-            title: focusVo2 && !softMode ? 'Rodaje Base Z2 + 4 × 30s Cadencia Viva' : 'Rodaje Aeróbico Adicional Suave',
-            subtitle: `Semana ${weekNum} • Día extra solicitado`,
-            zone: jointPain ? 1 : 2, warmMin: 10, workMin: Math.max(20, weekdayCap - 20), restMin: 0, coolMin: 10, reps: 1,
-            cadWorkMin: 90, cadWorkMax: 100, cadWarmMin: 85, cadWarmMax: 95, cadRestMin: 85, cadRestMax: 95,
-            details: 'Sesión añadida a tu pedido con control de carga y cadencia.'
-          }
-        : {
-            day: 'Viernes', shortDay: 'VIE', jsDay: 5, type: 'strength',
-            title: 'Fortalecimiento: Espalda y Brazos',
-            subtitle: 'Postura y estabilidad',
-            durationMin: 45, zone: 1,
-            exercises: jointPain
-              ? ['Movilidad de cadera y tobillo sin dolor: 3x10', 'Remo controlado: 3x12', 'Plancha frontal: 3x30s']
-              : ['Remo con banda/mancuerna: 3x12', 'Flexiones: 3x12', 'Bird-dog: 3x12'],
-            nutrition: buildNutritionProtocol(45, 1, 'strength')
-          };
+      const fridayCard = {
+        day: 'Viernes', shortDay: 'VIE', jsDay: 5, type: 'strength',
+        title: 'Fortalecimiento: Espalda y Brazos',
+        subtitle: 'Postura y estabilidad',
+        durationMin: 45, zone: 1,
+        exercises: jointPain
+          ? ['Movilidad de cadera y tobillo sin dolor: 3x10', 'Remo controlado: 3x12', 'Plancha frontal: 3x30s']
+          : ['Remo con banda/mancuerna: 3x12', 'Flexiones: 3x12', 'Bird-dog: 3x12'],
+        nutrition: buildNutritionProtocol(45, 1, 'strength')
+      };
 
-      const saturdayCard = wantFewerDay
-        ? {
-            day: 'Sábado', shortDay: 'SÁB', jsDay: 6, type: 'rest',
-            title: 'Descanso / Recuperación Activa',
-            subtitle: 'Día extra de descarga',
-            durationMin: 0, zone: 1,
-            details: 'Descanso programado según tu ajuste semanal para llegar fresco.',
-            nutrition: buildNutritionProtocol(0, 1, 'rest')
-          }
-        : {
-            day: 'Sábado', shortDay: 'SÁB', jsDay: 6, type: 'bike',
-            title: satTarget > sunTarget ? 'Fondo Principal de Sábado' : 'Rodaje Aeróbico de Sábado',
-            subtitle: `Tiempo configurado: ${satTarget} min`,
-            zone: satZone, warmMin: 12, workMin: Math.max(20, satTarget - 24), restMin: 0, coolMin: 12, reps: 1,
-            cadWorkMin: 88, cadWorkMax: 96, cadWarmMin: 85, cadWarmMax: 92, cadRestMin: 85, cadRestMax: 90,
-            details: jointPain
-              ? 'Mantén cadencia fluida y cero dolor en la rodilla; si molesta, corta antes.'
-              : 'Rodaje continuo en el tiempo configurado para el sábado.',
-            nutrition: buildNutritionProtocol(satTarget, satZone, 'bike')
-          };
+      const saturdayCard = {
+        day: 'Sábado', shortDay: 'SÁB', jsDay: 6, type: 'bike',
+        title: (satTarget > sunTarget ? 'Fondo Principal de Sábado' : 'Rodaje Aeróbico de Sábado') + (useMtbAlt ? ' (MTB)' : ''),
+        subtitle: `Tiempo configurado: ${satTarget} min`,
+        zone: satZone, warmMin: 12, workMin: Math.max(20, satTarget - 24), restMin: 0, coolMin: 12, reps: 1,
+        cadWorkMin: 88, cadWorkMax: 96, cadWarmMin: 85, cadWarmMax: 92, cadRestMin: 85, cadRestMax: 90,
+        details: jointPain
+          ? 'Mantén cadencia fluida y cero dolor en la rodilla; si molesta, corta antes.'
+          : (useMtbAlt ? 'Rodaje en MTB para complementar manejo, cambios de ritmo y cadencia.' : 'Rodaje continuo en el tiempo configurado para el sábado.'),
+        nutrition: buildNutritionProtocol(satTarget, satZone, 'bike')
+      };
 
       state.plan = [
         { day: 'Lunes', shortDay: 'LUN', jsDay: 1, type: 'rest', title: 'Descanso Total', subtitle: 'Asimilación y recuperación', durationMin: 0, zone: 1, details: 'Día libre de cargas.', nutrition: buildNutritionProtocol(0, 1, 'rest') },
-        { day: 'Martes', shortDay: 'MAR', jsDay: 2, type: 'bike', ...tueConfig, cadWarmMin: 85, cadWarmMax: 95, cadRestMin: 80, cadRestMax: 90 },
+        { day: 'Martes', shortDay: 'MAR', jsDay: 2, type: 'bike', ...tueConfig, title: tueConfig.title + (useMtbAlt ? ' (MTB)' : ''), cadWarmMin: 85, cadWarmMax: 95, cadRestMin: 80, cadRestMax: 90 },
         {
           day: 'Miércoles', shortDay: 'MIÉ', jsDay: 3, type: 'strength',
           title: 'Fortalecimiento: Piernas y Core',
@@ -2017,12 +2058,12 @@
             : ['Sentadilla búlgara: 4x10', 'Peso muerto: 3x12', 'Plancha: 3x45s'],
           nutrition: buildNutritionProtocol(45, 2, 'strength')
         },
-        { day: 'Jueves', shortDay: 'JUE', jsDay: 4, type: 'bike', ...thuConfig, cadWarmMin: 85, cadWarmMax: 95, cadRestMin: 85, cadRestMax: 95 },
+        { day: 'Jueves', shortDay: 'JUE', jsDay: 4, type: 'bike', ...thuConfig, title: thuConfig.title + (useRoadAlt ? ' (Ruta)' : ''), cadWarmMin: 85, cadWarmMax: 95, cadRestMin: 85, cadRestMax: 95 },
         fridayCard,
         saturdayCard,
         {
           day: 'Domingo', shortDay: 'DOM', jsDay: 0, type: 'bike',
-          title: sunTarget > satTarget ? 'Fondo Principal de Domingo' : 'Salida de Fondo de Domingo',
+          title: (sunTarget > satTarget ? 'Fondo Principal de Domingo' : 'Salida de Fondo de Domingo') + (useRoadAlt ? ' (Ruta)' : ''),
           subtitle: `Tiempo configurado: ${sunTarget} min`,
           zone: sunZone, warmMin: 15, workMin: sunWorkEach, restMin: 10, coolMin: 15, reps: 2,
           cadWorkMin: 84, cadWorkMax: 94, cadWarmMin: 85, cadWarmMax: 95, cadRestMin: 80, cadRestMax: 90,
@@ -2033,7 +2074,53 @@
         }
       ];
 
+      // Aplicar exactamente el día elegido para quitar (-1 día) o añadir (+1 día)
+      if (wantFewerDay) {
+        const removeJsDay = (chosenJsDay !== null && chosenJsDay !== undefined) ? chosenJsDay : 4;
+        const targetIdx = state.plan.findIndex(d => d.jsDay === removeJsDay);
+        if (targetIdx >= 0) {
+          state.plan[targetIdx] = {
+            ...state.plan[targetIdx],
+            type: 'rest',
+            title: 'Descanso Elegido',
+            subtitle: 'Día libre según tu ajuste semanal',
+            durationMin: 0,
+            zone: 1,
+            details: `Descanso asignado el ${state.plan[targetIdx].day} según tu solicitud.`
+          };
+        }
+      } else if (wantExtraDay) {
+        const addJsDay = (chosenJsDay !== null && chosenJsDay !== undefined) ? chosenJsDay : 5;
+        const targetIdx = state.plan.findIndex(d => d.jsDay === addJsDay);
+        if (targetIdx >= 0) {
+          const dayObj = state.plan[targetIdx];
+          state.plan[targetIdx] = {
+            ...dayObj,
+            type: 'bike',
+            title: (useMtbAlt ? 'Rodaje Aeróbico en MTB' : 'Rodaje Aeróbico Adicional en Zona 2'),
+            subtitle: `Semana ${weekNum} • Día extra elegido (${dayObj.day})`,
+            zone: Math.min(healthProf.capZone, jointPain ? 1 : 2),
+            warmMin: 10,
+            workMin: Math.max(20, weekdayCap - 20),
+            restMin: 0,
+            coolMin: 10,
+            reps: 1,
+            cadWorkMin: 90,
+            cadWorkMax: 100,
+            cadWarmMin: 85,
+            cadWarmMax: 95,
+            cadRestMin: 85,
+            cadRestMax: 95,
+            details: `Sesión añadida el ${dayObj.day} según tu elección.`
+          };
+        }
+      }
+
       const ftp = state.rider.ftpCalculated;
+      // Calentamiento escalonado desde pulsaciones bajas (no clavado en 104-123)
+      const hrStartLow = Math.max(65, Math.round(maxHR * 0.50));
+      const hrStartHigh = Math.max(hrStartLow + 10, Math.round(maxHR * 0.62));
+
       state.plan.forEach(item => {
         if (item.type === 'bike') {
           const safeZ = Math.min(healthProf.capZone, item.zone || 2);
@@ -2042,10 +2129,14 @@
           item.durationMin = item.warmMin + (item.reps * item.workMin) + ((item.reps > 1 ? item.reps - 1 : 0) * item.restMin) + item.coolMin;
           item.targets = {
             hrWorkMin: zObj.hrMin, hrWorkMax: zObj.hrMax, hrWorkPct: zObj.hrPctText,
-            hrWarmMin: z1.hrMin, hrWarmMax: z2.hrMin + 4, hrRestMin: z1.hrMin, hrRestMax: z1.hrMax,
+            hrWarmMin: hrStartLow, hrWarmMax: hrStartHigh,
+            hrRestMin: z1.hrMin, hrRestMax: z1.hrMax,
             wWorkMin: zObj.wMin, wWorkMax: zObj.wMax, wWorkPct: zObj.pwrPct, wWorkPctText: zObj.pwrPctText,
-            wWarmMin: z1.wMin, wWarmMax: z2.wMin, wRestMin: Math.round(ftp * 0.48), wRestMax: Math.round(ftp * 0.56),
-            cadWorkMin: item.cadWorkMin, cadWorkMax: item.cadWorkMax, cadWarmMin: item.cadWarmMin, cadWarmMax: item.cadWarmMax, cadRestMin: item.cadRestMin, cadRestMax: item.cadRestMax
+            wWarmMin: Math.max(60, Math.round(ftp * 0.38)), wWarmMax: z2.wMin,
+            wRestMin: Math.round(ftp * 0.48), wRestMax: Math.round(ftp * 0.56),
+            cadWorkMin: item.cadWorkMin, cadWorkMax: item.cadWorkMax,
+            cadWarmMin: item.cadWarmMin, cadWarmMax: item.cadWarmMax,
+            cadRestMin: item.cadRestMin, cadRestMax: item.cadRestMax
           };
           item.nutrition = buildNutritionProtocol(item.durationMin, item.zone, 'bike');
         }
@@ -2053,6 +2144,38 @@
 
       matchIntervalsActivitiesToCurrentWeek();
       renderWeekZeroBanner();
+    }
+
+    function renderWorkoutBlockChart(item) {
+      const total = Math.max(1, item.durationMin || 1);
+      const blocks = [];
+      blocks.push({ label: `Cal ${item.warmMin}m`, min: item.warmMin, cls: 'bg-sky-500/70' });
+      const loops = Math.max(1, item.reps || 1);
+      for (let r = 0; r < loops; r++) {
+        const zCls = item.zone >= 5 ? 'bg-rose-500' : (item.zone === 4 ? 'bg-amber-500' : (item.zone === 3 ? 'bg-emerald-500' : 'bg-sky-400'));
+        blocks.push({ label: `Z${item.zone} ${item.workMin}m`, min: item.workMin, cls: zCls });
+        if (loops > 1 && r < loops - 1 && item.restMin > 0) {
+          blocks.push({ label: `Rec ${item.restMin}m`, min: item.restMin, cls: 'bg-stone-600' });
+        }
+      }
+      if (item.coolMin > 0) {
+        blocks.push({ label: `Enf ${item.coolMin}m`, min: item.coolMin, cls: 'bg-stone-500/70' });
+      }
+
+      const barSegments = blocks.map(b => {
+        const pct = Math.max(8, Math.round((b.min / total) * 100));
+        return `<div style="width:${pct}%" class="${b.cls} h-6 flex items-center justify-center text-[10px] font-bold text-stone-950 px-1 truncate border-r border-stone-950/30" title="${b.label}">${b.min}m</div>`;
+      }).join('');
+
+      return `
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] text-stone-400">
+            <span>Perfil de bloques</span>
+            <span class="mono">Total ${item.durationMin} min</span>
+          </div>
+          <div class="w-full rounded-lg overflow-hidden bg-stone-900 border border-stone-800 flex">${barSegments}</div>
+        </div>
+      `;
     }
 
     function getRecentWeekZeroSnapshot() {
@@ -2254,7 +2377,7 @@
             document.getElementById('inMaxHR').value = maxH;
           }
           state.intervalsAuth.lastSyncDate = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-          state.intervalsAuth.lastSyncSummary = `Sintonía activa: ${state.intervalsActivities.length} actividades de Intervals.icu conciliadas (regla 1 a 1 y máximo +1 día compatible).`;
+          state.intervalsAuth.lastSyncSummary = `Sintonía activa: ${state.intervalsActivities.length} actividades de Intervals.icu conciliadas.`;
         }
         if (!state.planStartDate) {
           state.planStartDate = getNextMondayAfterTodayISO();
@@ -2287,7 +2410,7 @@
             <span class="text-amber-400 mono">${Math.round(a.moving_time/60)}m | ${Math.round(a.average_heartrate||0)}ppm</span>
           </div>
         `).join('');
-        document.getElementById('intervalsAiVerdict').textContent = '¡Listo! Sesiones sincronizadas y disponibles para Semana 0 (diagnóstico previo) y conciliación semanal.';
+        document.getElementById('intervalsAiVerdict').textContent = '¡Listo! Sesiones sincronizadas y disponibles para lectura y balance.';
       } catch (err) { alert(err.message); }
       finally { btn.innerHTML = 'Sincronizar Mis Entrenamientos Ahora'; btn.disabled = false; }
     }
@@ -2371,8 +2494,8 @@
 
         const t = d.targets;
         const structureText = d.reps > 1
-          ? `Calentamiento ${d.warmMin}m + <strong>${d.reps} × ${d.workMin}m</strong> (Rec. ${d.restMin}m) + Enfriamiento ${d.coolMin}m`
-          : `Calentamiento ${d.warmMin}m + <strong>${d.workMin}m continuos</strong> + Enfriamiento ${d.coolMin}m`;
+          ? `Calentamiento ${d.warmMin}m (${t.hrWarmMin}-${t.hrWarmMax} ppm) + <strong>${d.reps} × ${d.workMin}m</strong> (Rec. ${d.restMin}m) + Enfriamiento ${d.coolMin}m`
+          : `Calentamiento ${d.warmMin}m (${t.hrWarmMin}-${t.hrWarmMax} ppm) + <strong>${d.workMin}m continuos</strong> + Enfriamiento ${d.coolMin}m`;
 
         const syncedStrip = savedLog && savedLog.source === 'intervals'
           ? `<div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/50 text-xs text-amber-300 font-bold">✔ Sincronizado Intervals (${savedLog.rescheduled ? `hecho el ${savedLog.actualDay} • ` : ''}${savedLog.actDate}): ${savedLog.durationMin} min | Pulso: ${savedLog.realHR} ppm</div>`
@@ -2385,6 +2508,7 @@
               <h3 class="text-base font-extrabold text-white">${d.title}</h3>
               <p class="text-xs text-stone-200 mt-1 bg-stone-900/80 p-2.5 rounded-xl">${structureText}</p>
             </div>
+            ${renderWorkoutBlockChart(d)}
             ${syncedStrip}
             <div class="grid grid-cols-2 gap-2 text-xs mono">
               <div class="p-2 bg-amber-950/30 rounded border border-amber-500/30 text-amber-300">Pulso Meta: <strong>${t.hrWorkMin}-${t.hrWorkMax} ppm</strong></div>
@@ -2442,6 +2566,7 @@
         btnNo.className = 'px-3 py-1 rounded-lg bg-amber-500 text-stone-950 text-xs font-extrabold border border-amber-400';
         btnYes.className = 'px-3 py-1 rounded-lg bg-stone-800 text-stone-300 text-xs font-bold border border-stone-700';
       }
+      toggleDayPickerVisibility();
       refreshWeeklyPreview();
     }
 
@@ -2533,7 +2658,7 @@
       const negativos = [];
 
       if (doneBikeCount >= Math.max(1, plannedBikeCount - 1)) {
-        positivos.push(`Buena adherencia general en bicicleta (${doneBikeCount}/${plannedBikeCount}), sumando ${totalMinutes} min reales y ${totalLoad} de carga acumulada.`);
+        positivos.push(`Buena adherencia general en bicicleta (${doneBikeCount}/${plannedBikeCount}), sumando ${totalMinutes} min reales.`);
       }
       if (rescheduledList.length > 0) {
         const det = rescheduledList.map(x => `${x.planDay} pasado al ${x.log.actualDay || x.log.actDate}`).join(', ');
@@ -2558,6 +2683,8 @@
       if (positivos.length === 0) {
         positivos.push('Aun con una semana atípica o corta, registrar y revisar el balance te permite ajustar con criterio.');
       }
+
+      const metricsExplicacion = `En Intervals.icu, el índice de estrés/carga (${totalLoad} pts) resume duración e intensidad relativa de las salidas sumadas. La "fatiga" (ATL) mide el peso de los últimos días y la "forma" (TSB) compara tu carga crónica frente a esa fatiga: un TSB negativo (como -20 a -30) suele verse al acumular carga y no es malo por sí solo si asimilas bien, pero si notas cansancio o mal sueño indica que conviene descargar para llegar fresco.`;
 
       const healthProf = evaluateClinicalHealthProfile(state.health);
       const parsedNextFree = parseFreeTextObservations(nextWeekCfg?.freeText || '');
@@ -2587,7 +2714,8 @@
         '',
         '1. CUMPLIMIENTO Y VOLUMEN REAL',
         `• ${cumplimientoEstado}`,
-        `• Tiempo total rodado: ${totalMinutes} min | Carga acumulada (TSS/Load): ${totalLoad} pts | Pulso medio: ${avgHR > 0 ? avgHR + ' ppm' : 'sin dato HR'} | Cadencia media: ${avgCAD > 0 ? avgCAD + ' rpm' : 'sin dato CAD'}.`,
+        `• Tiempo total rodado: ${totalMinutes} min | Estrés/Carga sumada: ${totalLoad} pts | Pulso medio: ${avgHR > 0 ? avgHR + ' ppm' : 'sin dato HR'} | Cadencia media: ${avgCAD > 0 ? avgCAD + ' rpm' : 'sin dato CAD'}.`,
+        `• Lectura de métricas de Intervals.icu: ${metricsExplicacion}`,
         `• Fuerza: ${fuerzaTexto}`,
         `• Descanso: ${descansoTexto}`,
         '',
@@ -2605,14 +2733,18 @@
 
     function collectCurrentNextWeekFormConfig() {
       if (!state.obsHasAdjustments) {
-        return { hasAdjustments: false, trainingType: 'default', bikeDaysDelta: 'keep', weekendPreference: 'normal', customWeekdayMin: null, healthStatus: 'ok', freeText: '' };
+        return { hasAdjustments: false, trainingType: 'default', bikeDaysDelta: 'keep', targetJsDay: null, weekendPreference: 'normal', bikeAlternate: 'keep', customWeekdayMin: null, healthStatus: 'ok', freeText: '' };
       }
       const rawMin = parseInt(document.getElementById('obsWeekdayMin').value, 10);
+      const delta = document.getElementById('obsBikeDaysDelta').value;
+      const targetDayVal = parseInt(document.getElementById('obsTargetDay').value, 10);
       return {
         hasAdjustments: true,
         trainingType: document.getElementById('obsTrainingType').value,
-        bikeDaysDelta: document.getElementById('obsBikeDaysDelta').value,
+        bikeDaysDelta: delta,
+        targetJsDay: (delta === 'plus1' || delta === 'minus1') ? targetDayVal : null,
         weekendPreference: document.getElementById('obsWeekendPreference').value,
+        bikeAlternate: document.getElementById('obsBikeAlternate').value,
         customWeekdayMin: (!isNaN(rawMin) && rawMin >= 20 && rawMin <= 300) ? rawMin : null,
         healthStatus: document.getElementById('obsHealthStatus').value,
         freeText: (document.getElementById('obsFreeText').value || '').trim()
@@ -2644,7 +2776,10 @@
       document.getElementById('obsFreeText').value = '';
       document.getElementById('obsWeekdayMin').value = '';
       document.getElementById('obsBikeDaysDelta').value = 'keep';
+      document.getElementById('obsTargetDay').value = '4';
+      toggleDayPickerVisibility();
       document.getElementById('obsWeekendPreference').value = 'normal';
+      document.getElementById('obsBikeAlternate').value = 'keep';
       document.getElementById('obsHealthStatus').value = 'ok';
       const badge = document.getElementById('obsSubmittedBadge');
       if (badge) {
@@ -2757,7 +2892,8 @@
       }
 
       const loadVal = realData.load || Math.round(realData.durationMin * 0.7);
-      analysisLines.push(`• **Fatiga y Carga de Entrenamiento (Training Load):** Hoy acumulaste **${loadVal} puntos de estrés**. Es el volumen de fatiga que le inyectaste a tu organismo. Controlar esto evita que llegues fundido al fin de semana.`);
+      const intensityTier = loadVal >= 95 ? 'carga alta' : (loadVal >= 50 ? 'carga moderada' : 'carga ligera/moderada');
+      analysisLines.push(`• **Estrés / Carga de la Sesión (${loadVal} pts — ${intensityTier}):** Este número resume cuánto tiempo e intensidad exigiste hoy respecto a tu referencia. En Intervals.icu se conecta con tu **fatiga** reciente (días previos) y tu **forma** (balance entre carga crónica y fatiga): si tu forma está en números negativos moderados (por ejemplo -15 a -30) tras días exigentes, es señal de acumulación de trabajo; revísala junto con tu descanso y pulsaciones en reposo para decidir si toca apretar o soltar.`);
 
       if (w.zone >= 4) {
         analysisLines.push(`• **Evaluación de Pulso y FTP (Umbral):** Tu objetivo era mantener el pulso entre **${t.hrWorkMin} y ${t.hrWorkMax} ppm** en los bloques fuertes. Tu promedio real fue de **${realData.realHR} ppm**.\n  ${realData.realHR <= t.hrWorkMax ? '¡Excelente ejecución! Te mantuviste dentro de la ventana de umbral sin disparar el ácido láctico prematuramente.' : 'Te pasaste del techo de pulso objetivo. Esto indica que la intensidad fue más alta de lo planeado (por calor o terreno); en la próxima regula más el esfuerzo.'}`);
@@ -2893,7 +3029,6 @@
       a.download = `trenin_S${state.currentWeek}_${w.shortDay}.fit`; a.click();
     }
 
-    // Sintaxis válida y clara para Intervals.icu: bloques con duración e intensidad reales (nunca en cero)
     function buildIntervalsWorkoutSyntax(dayIdx) {
       const w = state.plan[dayIdx];
       const t = w.targets;
