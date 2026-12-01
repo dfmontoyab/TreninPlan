@@ -91,7 +91,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">trenin<span class="text-amber-500">_plan</span></h1>
             <span id="saveStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3 Listo
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3.1 Listo
             </span>
           </div>
           <p class="text-[11px] text-stone-400">Coach Pro • <span class="text-amber-400 font-semibold">Pulso</span> • <span class="text-orange-400 font-semibold">FTP</span> • <span class="text-amber-200 font-semibold">Cadencia</span></p>
@@ -950,7 +950,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'trenin_plan_v43_database';
+    const STORAGE_KEY = 'trenin_plan_v431_database';
 
     function getNextMondayAfterTodayISO() {
       const now = new Date();
@@ -1409,45 +1409,51 @@
       const badge = document.getElementById('saveStatusBadge');
       if (!badge) return;
       badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Guardado';
-      setTimeout(() => { badge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3 Listo'; }, 1400);
+      setTimeout(() => { badge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3.1 Listo'; }, 1400);
     }
 
     function autoSaveInputs() {
-      if (!state.planStartDate) {
-        state.planStartDate = getNextMondayAfterTodayISO();
-      }
-      renderHealthGuidanceBox();
-      renderMaintenanceAdvice();
-      readInputsAndComputeMetrics();
-      calculateAllowedWeekByCalendar();
-      populateWeekSelector();
-      buildWeekSchedule(state.currentWeek);
-      renderPlanUI();
-      renderSyncUI();
-      saveStateToLocal();
+      try {
+        if (!state.planStartDate) {
+          state.planStartDate = getNextMondayAfterTodayISO();
+        }
+        renderHealthGuidanceBox();
+        renderMaintenanceAdvice();
+        readInputsAndComputeMetrics();
+        calculateAllowedWeekByCalendar();
+        populateWeekSelector();
+        buildWeekSchedule(state.currentWeek);
+        renderPlanUI();
+        renderSyncUI();
+        saveStateToLocal();
+      } catch (e) {}
     }
 
     function saveAndGeneratePlan() {
-      state.lastActiveTab = 'plan';
-      if (!state.planStartDate) {
-        state.planStartDate = getNextMondayAfterTodayISO();
-        state.currentWeek = 1;
-        state.maxUnlockedWeek = 1;
-      }
-      readInputsAndComputeMetrics();
-      calculateAllowedWeekByCalendar();
-      populateWeekSelector();
-      buildWeekSchedule(state.currentWeek);
-      renderPlanUI();
-      renderSyncUI();
-      saveStateToLocal();
+      try {
+        state.hasSavedProfile = true;
+        state.lastActiveTab = 'plan';
+        if (!state.planStartDate) {
+          state.planStartDate = getNextMondayAfterTodayISO();
+          state.currentWeek = 1;
+          state.maxUnlockedWeek = 1;
+        }
+        readInputsAndComputeMetrics();
+        calculateAllowedWeekByCalendar();
+        populateWeekSelector();
+        buildWeekSchedule(state.currentWeek);
+        renderPlanUI();
+        renderSyncUI();
+        saveStateToLocal();
+      } catch (e) {}
       switchTab('plan');
     }
 
     function switchTab(tabId) {
       state.lastActiveTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      const panel = document.getElementById('tab-' + tabId);
+      if (panel) panel.classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('text-amber-500');
@@ -1459,7 +1465,7 @@
         activeNav.classList.add('text-amber-500');
       }
       saveStateToLocal();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
     }
 
     function readInputsAndComputeMetrics() {
@@ -1782,13 +1788,7 @@
 
       const isFtpTestWeek = !avoidZ3 && !softMode && (weekNum > 1 && (weekNum % 8 === 0 || state.effectiveTrainingWeeksCount >= 8));
       const cycleIndex = (weekNum - 1) % 4;
-      const blockNumber = Math.floor((weekNum - 1) / 4);
       const isTaper = isCompetitionGoal(state.goal.type) && (weekNum === state.totalWeeks);
-
-      let fitnessMult = state.weeklyProgressionFactor * healthProf.loadMult * (1 + (blockNumber * 0.08));
-      if (cycleIndex === 3 || softMode) fitnessMult *= 0.80;
-      if (jointPain) fitnessMult *= 0.75;
-      if (isTaper) fitnessMult *= 0.65;
 
       const isGym = state.goal.strengthMode === 'gym';
       const dateRangeStr = getWeekDateRangeStr(weekNum);
@@ -2074,7 +2074,6 @@
         }
       ];
 
-      // Aplicar exactamente el día elegido para quitar (-1 día) o añadir (+1 día)
       if (wantFewerDay) {
         const removeJsDay = (chosenJsDay !== null && chosenJsDay !== undefined) ? chosenJsDay : 4;
         const targetIdx = state.plan.findIndex(d => d.jsDay === removeJsDay);
@@ -2117,7 +2116,7 @@
       }
 
       const ftp = state.rider.ftpCalculated;
-      // Calentamiento escalonado desde pulsaciones bajas (no clavado en 104-123)
+      const maxHR = state.rider.maxHR;
       const hrStartLow = Math.max(65, Math.round(maxHR * 0.50));
       const hrStartHigh = Math.max(hrStartLow + 10, Math.round(maxHR * 0.62));
 
