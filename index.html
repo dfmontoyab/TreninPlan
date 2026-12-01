@@ -91,7 +91,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">trenin<span class="text-amber-500">_plan</span></h1>
             <span id="saveStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3.1 Listo
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3.2 Listo
             </span>
           </div>
           <p class="text-[11px] text-stone-400">Coach Pro • <span class="text-amber-400 font-semibold">Pulso</span> • <span class="text-orange-400 font-semibold">FTP</span> • <span class="text-amber-200 font-semibold">Cadencia</span></p>
@@ -515,10 +515,10 @@
       <div id="weekZeroBanner" class="hidden glass rounded-2xl p-4 border border-sky-500/40 bg-sky-950/20 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">
-            <i class="fa-solid fa-chart-line mr-1.5"></i>Semana 0 • Lectura de Entrenos Previos en Intervals.icu
+            <i class="fa-solid fa-chart-line mr-1.5"></i>Historial Previo Reconocido en Intervals.icu
           </span>
           <button onclick="applyWeekZeroCalibration()" class="px-3 py-1 rounded-lg bg-sky-500 text-stone-950 text-[11px] font-extrabold">
-            Calibrar Semana 1 con Semana 0
+            Calibrar Semana Actual con Historial
           </button>
         </div>
         <p id="weekZeroSummaryText" class="text-xs text-stone-200 leading-relaxed whitespace-pre-line"></p>
@@ -950,8 +950,19 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'trenin_plan_v431_database';
+    const STORAGE_KEY = 'trenin_plan_v432_database';
 
+    // Lunes de la semana actual (si hoy es lunes, arranca esta misma semana)
+    function getCurrentWeekMondayISO() {
+      const now = new Date();
+      const day = now.getDay();
+      const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(now.getFullYear(), now.getMonth(), diff);
+      monday.setHours(0, 0, 0, 0);
+      return monday.toISOString();
+    }
+
+    // Lunes estrictamente posterior al día actual (útil si el usuario configura un sábado o domingo sin historial)
     function getNextMondayAfterTodayISO() {
       const now = new Date();
       const day = now.getDay();
@@ -959,6 +970,14 @@
       const nextMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilNextMonday);
       nextMonday.setHours(0, 0, 0, 0);
       return nextMonday.toISOString();
+    }
+
+    function getInitialStartDateForNewUser() {
+      const todayDay = new Date().getDay();
+      if (todayDay === 0 || todayDay === 6) {
+        return getNextMondayAfterTodayISO();
+      }
+      return getCurrentWeekMondayISO();
     }
 
     const state = {
@@ -1409,13 +1428,13 @@
       const badge = document.getElementById('saveStatusBadge');
       if (!badge) return;
       badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Guardado';
-      setTimeout(() => { badge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3.1 Listo'; }, 1400);
+      setTimeout(() => { badge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1"></i>v4.3.2 Listo'; }, 1400);
     }
 
     function autoSaveInputs() {
       try {
         if (!state.planStartDate) {
-          state.planStartDate = getNextMondayAfterTodayISO();
+          state.planStartDate = getInitialStartDateForNewUser();
         }
         renderHealthGuidanceBox();
         renderMaintenanceAdvice();
@@ -1434,7 +1453,7 @@
         state.hasSavedProfile = true;
         state.lastActiveTab = 'plan';
         if (!state.planStartDate) {
-          state.planStartDate = getNextMondayAfterTodayISO();
+          state.planStartDate = getInitialStartDateForNewUser();
           state.currentWeek = 1;
           state.maxUnlockedWeek = 1;
         }
@@ -1524,7 +1543,7 @@
       state.goal.climate = document.getElementById('inClimate').value;
 
       if (isCompetitionGoal(state.goal.type) && state.goal.eventDate) {
-        const startRef = state.planStartDate ? new Date(state.planStartDate) : new Date(getNextMondayAfterTodayISO());
+        const startRef = state.planStartDate ? new Date(state.planStartDate) : new Date(getCurrentWeekMondayISO());
         const diffMs = new Date(state.goal.eventDate) - startRef;
         const w = Math.ceil(diffMs / (1000 * 60 * 60 * 24 * 7));
         state.totalWeeks = Math.max(4, Math.min(36, w));
@@ -1579,7 +1598,7 @@
 
     function getWeekDateRangeStr(weekNum) {
       if (!state.planStartDate) {
-        state.planStartDate = getNextMondayAfterTodayISO();
+        state.planStartDate = getCurrentWeekMondayISO();
       }
       const start = new Date(state.planStartDate);
       start.setDate(start.getDate() + (weekNum - 1) * 7);
@@ -1590,7 +1609,7 @@
     }
 
     function getWeekWindow(weekNum) {
-      const base = state.planStartDate ? new Date(state.planStartDate) : new Date(getNextMondayAfterTodayISO());
+      const base = state.planStartDate ? new Date(state.planStartDate) : new Date(getCurrentWeekMondayISO());
       const start = new Date(base);
       start.setDate(start.getDate() + (weekNum - 1) * 7);
       start.setHours(0, 0, 0, 0);
@@ -2145,6 +2164,66 @@
       renderWeekZeroBanner();
     }
 
+    // Reconstruye semanas previas a partir del historial de Intervals.icu y ubica esta semana en el número siguiente
+    function inferWeeksFromIntervalsHistory(activities) {
+      const valid = (activities || [])
+        .filter(a => a && a.start_date_local && (a.moving_time || 0) >= 300)
+        .sort((a, b) => new Date(a.start_date_local) - new Date(b.start_date_local));
+
+      if (valid.length === 0) return { pastWeeksCount: 0, buckets: [] };
+
+      const curMonday = new Date(getCurrentWeekMondayISO());
+      const pastActs = valid.filter(a => new Date(a.start_date_local) < curMonday);
+      if (pastActs.length === 0) return { pastWeeksCount: 0, buckets: [] };
+
+      // Agrupar por semanas reales según diferencia en días respecto al lunes actual
+      const groupedByCalendarWeek = {};
+      pastActs.forEach(act => {
+        const d = new Date(act.start_date_local);
+        d.setHours(0, 0, 0, 0);
+        const diffDays = Math.floor((curMonday - d) / (1000 * 60 * 60 * 24));
+        const wkOffset = Math.max(1, Math.ceil(diffDays / 7));
+        if (!groupedByCalendarWeek[wkOffset]) groupedByCalendarWeek[wkOffset] = [];
+        groupedByCalendarWeek[wkOffset].push(act);
+      });
+
+      const activeOffsets = Object.keys(groupedByCalendarWeek).map(Number).sort((a, b) => b - a);
+
+      // Si todo cayó en un solo bloque con muchas sesiones (ej. 10 sesiones en un rango corto), repartir en bloques de hasta 4 sesiones por semana
+      let buckets = [];
+      if (activeOffsets.length === 1 && pastActs.length > 4) {
+        for (let i = 0; i < pastActs.length; i += 4) {
+          buckets.push(pastActs.slice(i, i + 4));
+        }
+      } else {
+        buckets = activeOffsets.map(off => groupedByCalendarWeek[off]);
+      }
+
+      return { pastWeeksCount: buckets.length, buckets };
+    }
+
+    function applyIntervalsHistoryWeeksToState(activities) {
+      const { pastWeeksCount, buckets } = inferWeeksFromIntervalsHistory(activities);
+      if (pastWeeksCount <= 0) return;
+
+      const curMondayISO = getCurrentWeekMondayISO();
+      const curMonday = new Date(curMondayISO);
+      const inferredStart = new Date(curMonday.getTime());
+      inferredStart.setDate(inferredStart.getDate() - (pastWeeksCount * 7));
+      state.planStartDate = inferredStart.toISOString();
+
+      state.effectiveTrainingWeeksCount = pastWeeksCount;
+      state.currentWeek = pastWeeksCount + 1;
+      state.maxUnlockedWeek = Math.max(state.maxUnlockedWeek, state.currentWeek);
+
+      buckets.forEach((bActs, idx) => {
+        const wNum = idx + 1;
+        const mins = bActs.reduce((s, a) => s + Math.round((a.moving_time || 0) / 60), 0);
+        const load = bActs.reduce((s, a) => s + Math.round(a.icu_training_load || 0), 0);
+        state.weeklySummaries[`W${wNum}`] = `Semana ${wNum} reconstruida desde Intervals.icu: ${bActs.length} sesiones (${mins} min, ${load} pts carga).`;
+      });
+    }
+
     function renderWorkoutBlockChart(item) {
       const total = Math.max(1, item.durationMin || 1);
       const blocks = [];
@@ -2178,7 +2257,7 @@
     }
 
     function getRecentWeekZeroSnapshot() {
-      const startRef = state.planStartDate ? new Date(state.planStartDate) : new Date(getNextMondayAfterTodayISO());
+      const startRef = state.planStartDate ? new Date(state.planStartDate) : new Date(getCurrentWeekMondayISO());
       const recent = (state.intervalsActivities || []).filter(a => {
         if (!a || !a.start_date_local || (a.moving_time || 0) < 300) return false;
         return new Date(a.start_date_local) < startRef;
@@ -2210,8 +2289,8 @@
       banner.classList.remove('hidden');
       const avgMin = Math.round(snap.totalMin / snap.count);
       txt.textContent =
-        `Se detectaron ${snap.count} sesiones previas en Intervals.icu antes del inicio de tu Semana 1 (${snap.totalMin} min acumulados, ~${avgMin} min/sesión, carga total ${snap.totalLoad} pts${snap.avgHR ? `, FC media ${snap.avgHR} ppm` : ''}${snap.avgCAD ? `, cadencia media ${snap.avgCAD} rpm` : ''}).` +
-        (state.weekZeroApplied ? '\n✔ Calibración aplicada sobre el punto de partida de la Semana 1.' : '\nPuedes calibrar la Semana 1 con esta base previa antes de iniciar el lunes.');
+        `Se detectaron ${snap.count} sesiones previas en Intervals.icu antes del inicio de esta semana (${snap.totalMin} min acumulados, ~${avgMin} min/sesión, carga total ${snap.totalLoad} pts${snap.avgHR ? `, FC media ${snap.avgHR} ppm` : ''}${snap.avgCAD ? `, cadencia media ${snap.avgCAD} rpm` : ''}). Tu plan está ubicado en la Semana ${state.currentWeek}.` +
+        (state.weekZeroApplied ? '\n✔ Calibración aplicada sobre el punto de partida.' : '\nPuedes calibrar la carga inicial con este historial.');
     }
 
     function applyWeekZeroCalibration() {
@@ -2230,7 +2309,7 @@
       renderPlanUI();
       renderSyncUI();
       saveStateToLocal();
-      alert('✅ Semana 0 leída y aplicada como base de calibración para tu Semana 1.');
+      alert('✅ Historial previo aplicado como base de calibración para esta semana.');
     }
 
     function getActivityUniqueKey(act) {
@@ -2375,13 +2454,16 @@
             state.rider.maxHR = maxH;
             document.getElementById('inMaxHR').value = maxH;
           }
+          applyIntervalsHistoryWeeksToState(state.intervalsActivities);
           state.intervalsAuth.lastSyncDate = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
-          state.intervalsAuth.lastSyncSummary = `Sintonía activa: ${state.intervalsActivities.length} actividades de Intervals.icu conciliadas.`;
+          state.intervalsAuth.lastSyncSummary = `Sintonía activa: ${state.intervalsActivities.length} actividades leídas. Semana activa ubicada en Semana ${state.currentWeek}.`;
         }
         if (!state.planStartDate) {
-          state.planStartDate = getNextMondayAfterTodayISO();
+          state.planStartDate = getCurrentWeekMondayISO();
         }
         readInputsAndComputeMetrics();
+        calculateAllowedWeekByCalendar();
+        populateWeekSelector();
         buildWeekSchedule(state.currentWeek);
         renderPlanUI();
         renderSyncUI();
@@ -2409,7 +2491,7 @@
             <span class="text-amber-400 mono">${Math.round(a.moving_time/60)}m | ${Math.round(a.average_heartrate||0)}ppm</span>
           </div>
         `).join('');
-        document.getElementById('intervalsAiVerdict').textContent = '¡Listo! Sesiones sincronizadas y disponibles para lectura y balance.';
+        document.getElementById('intervalsAiVerdict').textContent = `¡Listo! Se reconocieron tus sesiones previas y tu semana actual quedó en la Semana ${state.currentWeek}.`;
       } catch (err) { alert(err.message); }
       finally { btn.innerHTML = 'Sincronizar Mis Entrenamientos Ahora'; btn.disabled = false; }
     }
@@ -3167,7 +3249,7 @@
         updateTrainingTypeHint();
         loadStateFromLocal((hadData) => {
           if (!state.planStartDate) {
-            state.planStartDate = getNextMondayAfterTodayISO();
+            state.planStartDate = getInitialStartDateForNewUser();
             state.currentWeek = 1;
             state.maxUnlockedWeek = 1;
           }
